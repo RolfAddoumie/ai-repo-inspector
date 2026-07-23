@@ -52,6 +52,37 @@ pass with `--validate "<command>"` (repeatable).
 npm run inspector -- review --repo ./path/to/repo --validate "npm test" --validate "npm run lint"
 ```
 
+## MCP server
+
+The inspector is also exposed as an [MCP](https://modelcontextprotocol.io) tool
+(`review_repository`) so AI agents can call it directly, over stdio, instead of
+running the CLI by hand.
+
+Start it with:
+
+```bash
+npm run mcp-server
+```
+
+To use it from an MCP client (e.g. Claude Desktop or Claude Code), add an entry
+to the client's MCP server config pointing at this command, for example:
+
+```json
+{
+  "mcpServers": {
+    "ai-repo-inspector": {
+      "command": "npm",
+      "args": ["run", "mcp-server"],
+      "cwd": "/absolute/path/to/ai-repo-inspector"
+    }
+  }
+}
+```
+
+The tool accepts `repositoryPath` (required), `baseRef` (optional, defaults to
+`main`), and `validationCommands` (optional array of shell commands), and
+returns the same Markdown report the CLI produces.
+
 ## Development
 
 ```bash

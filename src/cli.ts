@@ -32,8 +32,8 @@ function parseArgs(argv: string[]): ParsedArgs {
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i];
     if (token === "--repo") {
-      // BUG: re-splitting an already-correct argv value on whitespace.
-      parsed.repo = argv[++i]?.split(" ")[0];
+      // Fixed: removed splitting white space.
+      parsed.repo = argv[++i];
     } else if (token === "--format") {
       parsed.format = argv[++i];
     } else if (token === "--base-ref") {

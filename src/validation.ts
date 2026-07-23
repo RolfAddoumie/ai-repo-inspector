@@ -1,15 +1,13 @@
 // Runs candidate/repo-configured validation commands (lint, tests, build, ...).
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 
 export type ValidationResult = {
   command: string;
   status: "passed" | "failed";
   output: string;
 };
-
 /**
- * Runs a single validation command and returns its result.
- *
+ * *
  * SEEDED DEFECT #3 (unsafe command execution): this uses `exec()` with a
  * plain string, which runs through a shell. A command containing shell
  * metacharacters (`;`, `&&`, `|`, backticks, `$()`) can execute arbitrary
@@ -21,13 +19,34 @@ export type ValidationResult = {
  * promise instead of resolving with a structured `failed` result — an
  * uncaught rejection here crashes the whole report generation instead of
  * recording one failed check.
+ * Runs a single validation command and returns its result.
  */
+
+/**
+ * splits a command strings into parts in a list, then removes any quotations. 
+ * It then runs the command in execFile rather than exec (doesn't interpret && for example), removes vulnerabilities
+ */
+
+function tokenizeCommand(command: string): string[] {
+  const tokens = command.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+  return tokens.map((token) =>
+    (token.startsWith('"') && token.endsWith('"')) || (token.startsWith("'") && token.endsWith("'"))
+      ? token.slice(1, -1)
+      : token,
+  );
+}
+
 export function runValidationCommand(command: string, cwd: string): Promise<ValidationResult> {
-  return new Promise((resolve, reject) => {
-    exec(command, { cwd }, (error, stdout, stderr) => {
+  return new Promise((resolve) => {
+    const [file, ...args] = tokenizeCommand(command);
+    if (!file) {
+      resolve({ command, status: "failed", output: "empty command" });
+      return;
+    }
+
+    execFile(file, args, { cwd }, (error, stdout, stderr) => {
       if (error) {
-        // BUG: rejects instead of resolving with a "failed" ValidationResult.
-        reject(error);
+        resolve({ command, status: "failed", output: stderr || error.message });
         return;
       }
       resolve({ command, status: "passed", output: stdout || stderr });

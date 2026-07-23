@@ -12,7 +12,6 @@
     "start": "node dist/cli.js",
     "inspector": "tsx src/cli.ts",
     "mcp-server": "tsx src/mcp-server.ts",
-    "pretest": "node test/fixtures/setup-sample-repo.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

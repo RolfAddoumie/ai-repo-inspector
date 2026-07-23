@@ -21,6 +21,18 @@ export function generateReviewReport(input: ReviewInput): string {
   const lines: string[] = [];
   lines.push(`# Review Report: ${input.repositoryPath}`);
   lines.push("");
+
+  const failed = input.validationResults.filter((r) => r.status === "failed");
+  const summary =
+    input.validationResults.length === 0
+      ? "No validation commands were run."
+      : failed.length === 0
+        ? `All ${input.validationResults.length} check(s) passed.`
+        : `${failed.length} of ${input.validationResults.length} check(s) failed.`;
+  lines.push("## Summary");
+  lines.push(summary);
+  lines.push("");
+
   lines.push("## Changed files");
   for (const file of input.changedFiles) {
     lines.push(`- ${file.path} (${file.status})`);
@@ -28,7 +40,7 @@ export function generateReviewReport(input: ReviewInput): string {
   lines.push("");
   lines.push("## Validation output");
   for (const result of input.validationResults) {
-    lines.push(`### ${result.command}`);
+    lines.push(`### [${result.status.toUpperCase()}] ${result.command}`);
     lines.push("```");
     lines.push(result.output);
     lines.push("```");
